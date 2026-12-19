@@ -105,7 +105,8 @@
     if(document.querySelector('#submit-confirm'))return;
     const returnFocus=document.activeElement;
     const modal=document.createElement('div');
-    modal.className='confirm-overlay';modal.id='submit-confirm';modal.innerHTML='<section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-copy"><span class="confirm-icon" aria-hidden="true">?</span><h2 id="confirm-title">Xác nhận nộp bài</h2><p id="confirm-copy">Bạn chắc chắn muốn nộp bài?</p><div class="confirm-actions"><button class="button app-secondary" id="confirm-close" type="button">Đóng</button><button class="button" id="confirm-submit" type="button">Nộp bài</button></div></section>';
+    const copy=state.pending?'Đáp án đang được lưu. Nếu xác nhận, hệ thống sẽ tự nộp bài ngay sau khi lưu xong.':'Bạn chắc chắn muốn nộp bài?';
+    modal.className='confirm-overlay';modal.id='submit-confirm';modal.innerHTML=`<section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-copy"><span class="confirm-icon" aria-hidden="true">?</span><h2 id="confirm-title">Xác nhận nộp bài</h2><p id="confirm-copy">${copy}</p><div class="confirm-actions"><button class="button app-secondary" id="confirm-close" type="button">Đóng</button><button class="button" id="confirm-submit" type="button">Xác nhận nộp bài</button></div></section>`;
     const close=()=>{modal.remove();document.removeEventListener('keydown',onKey);returnFocus?.focus?.();};
     const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close();}};
     modal.addEventListener('click',event=>{if(event.target===modal)close();});
