@@ -20,6 +20,8 @@
   const show = (html) => { state.controlsObserver?.disconnect();state.controlsObserver=null;if(state.controlsResizeHandler){window.removeEventListener('resize',state.controlsResizeHandler);window.removeEventListener('scroll',state.controlsResizeHandler);window.visualViewport?.removeEventListener('resize',state.controlsResizeHandler);state.controlsResizeHandler=null;}root.innerHTML = html; root.scrollIntoView({behavior:'smooth',block:'start'}); };
   function setExamMode(active){
     document.body.classList.toggle('exam-active',active);
+    if(active){const banner=document.querySelector('.masthead');document.body.style.setProperty('--exam-top-offset',`${Math.max(0,banner?.getBoundingClientRect().bottom||0)}px`);}
+    else document.body.style.removeProperty('--exam-top-offset');
     const bannerLink=document.querySelector('.masthead > a');
     if(!bannerLink)return;
     if(active){bannerLink.dataset.examHref=bannerLink.getAttribute('href')||'index.html';bannerLink.removeAttribute('href');bannerLink.setAttribute('aria-disabled','true');bannerLink.setAttribute('tabindex','-1');}
@@ -28,7 +30,7 @@
   function observeExamControls(){
     const panel=root.querySelector('.exam-panel'),content=root.querySelector('.exam-content'),controls=root.querySelector('.exam-controls');
     if(!panel||!content||!controls)return;
-    const update=()=>{panel.style.setProperty('--exam-controls-space',`${Math.ceil(controls.getBoundingClientRect().height+20)}px`);};
+    const update=()=>{panel.style.setProperty('--exam-controls-space',`${Math.ceil(controls.getBoundingClientRect().height+20)}px`);const banner=document.querySelector('.masthead');document.body.style.setProperty('--exam-top-offset',`${Math.max(0,banner?.getBoundingClientRect().bottom||0)}px`);};
     update();state.controlsResizeHandler=update;window.addEventListener('resize',update,{passive:true});window.addEventListener('scroll',update,{passive:true});window.visualViewport?.addEventListener('resize',update,{passive:true});state.controlsObserver=new ResizeObserver(update);state.controlsObserver.observe(controls);
   }
   document.addEventListener('copy',event=>{if(document.body.classList.contains('exam-active'))event.preventDefault();});

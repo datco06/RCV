@@ -106,7 +106,7 @@ img { max-width: 100%; }
 .exam-panel { padding-bottom: calc(var(--exam-controls-space, 170px) + 18px); }
 .exam-content { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
 .exam-active { height: 100%; overflow: hidden; overscroll-behavior: none; }
-.exam-active #app { position: fixed; z-index: 999; inset: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; padding: 0; background: var(--color-background); }
+.exam-active #app { position: fixed; z-index: 999; inset: var(--exam-top-offset, 0px) 0 0; width: 100%; height: auto; overflow: hidden; padding: 0; background: var(--color-background); }
 .exam-active .exam-panel { display: flex; width: min(880px, 100%); height: 100%; max-height: 100%; flex-direction: column; overflow: hidden; margin: 0 auto; }
 .exam-active .exam-content { min-height: 0; flex: 1 1 auto; max-height: none !important; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .exam-active .exam-content, .exam-active .exam-content * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -118,6 +118,7 @@ img { max-width: 100%; }
 .question-map[hidden] { display: none !important; }
 .exam-controls .question-map { min-height: 0; max-height: min(28dvh, 220px); flex: 0 1 auto; margin: 0; padding: 2px; overflow-y: auto; overscroll-behavior: contain; }
 .exam-controls .app-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 0 0 auto; gap: 8px; margin: 0; }
+.exam-controls .app-actions #submit:only-child { grid-column: 2; }
 .exam-controls .app-actions .button { width: 100%; min-height: 44px; flex: initial; padding: 8px 10px; font-size: 16px; }
 .exam-save-state { min-height: 0; flex: 0 0 auto; font-size: 13px; line-height: 1.25; }
 .exam-save-state:empty { display: none; }
@@ -177,6 +178,7 @@ img { max-width: 100%; }
   .exam-controls .question-map button { min-width: 34px; min-height: 34px; padding: 5px 8px; }
   .exam-controls .app-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .exam-controls .app-actions #submit { grid-column: 1 / -1; }
+  .exam-controls .app-actions #submit:only-child { grid-column: 1 / -1; }
   .exam-controls .app-actions #submit:only-child { grid-column: 1 / -1; }
   .timer { min-width: 108px; font-size: 22px; }
   .exam-head h2.exam-title { max-width: 100%; font-size: 18px; }
