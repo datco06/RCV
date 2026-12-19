@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12376a">
+  <meta name="description" content="Hội thi Rung Chuông Vàng tiếng Anh · Cụm Đoàn số 4 mở rộng 2026.">
+  <title>Rung Chuông Vàng tiếng Anh – Cụm Đoàn số 4</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #12376a;
+      --blue: #1856ac;
+      --gold: #ffca61;
+      --teal: #08776c;
+      --ink: #173354;
+      --muted: #4c6582;
+      --line: #d5e1f0;
+      --paper: #fff;
+      --pale: #f4f7fb;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body, button, a, input, select, textarea { font-family: "Times New Roman", Times, serif; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-size: 18px; line-height: 1.55; }
+    img { max-width: 100%; }
+    .wrap { width: min(1440px, calc(100% - 48px)); margin-inline: auto; }
+    .masthead { padding: 22px 0 18px; }
+    .banner { display: block; width: 100%; height: auto; object-fit: contain; }
+    .hero {
+      position: relative; overflow: hidden; isolation: isolate;
+      margin: 14px 0 22px; padding: clamp(28px, 4.2vw, 58px);
+      border-radius: 26px; color: #fff;
+      background: linear-gradient(112deg, #102e5d 0%, #174b83 62%, #267bbb 100%);
+    }
+    .hero::before, .hero::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
+    .hero::before { width: 320px; height: 320px; right: 8%; top: -95px; border: 1px solid #a8d7ff55; background: #3289cf22; box-shadow: inset 0 0 0 45px #61b3f522; }
+    .hero::after { width: 84px; height: 84px; right: 14%; top: 25px; background: var(--gold); }
+    .eyebrow { margin: 0 0 12px; color: #ffdb8c; font-size: 19px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+    h1 { max-width: 1050px; margin: 0; font-size: clamp(30px, 3vw, 43px); line-height: 1.18; font-weight: 700; }
+    .hero p { margin: 16px 0 0; color: #e4efff; font-size: 22px; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 980px; margin-inline: auto; gap: 22px; }
+    .card { display: flex; flex-direction: column; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: 24px; background: #fff; box-shadow: 0 8px 26px #16365b0a; }
+    .card.teal { border-color: #c6e7e2; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .icon { display: grid; width: 58px; height: 58px; place-items: center; border-radius: 16px; background: #fff1cc; color: #a45d00; font-size: 31px; }
+    .teal .icon { background: #ddf5f1; color: var(--teal); }
+    .tag { display: inline-flex; border-radius: 12px; padding: 8px 15px; background: #e3efff; color: #174e92; font-weight: bold; }
+    .teal .tag { background: #ddf5f1; color: #086b63; }
+    h2 { margin: 0; color: var(--navy); font-size: clamp(25px, 2.2vw, 32px); line-height: 1.2; }
+    .facts { color: #1d477c; font-size: 20px; font-weight: bold; }
+    .facts span { padding-inline: 8px; color: #99adc4; }
+    .desc { min-height: 82px; margin: 0; color: var(--muted); font-size: 19px; }
+    .button { display: flex; min-height: 58px; align-items: center; justify-content: center; gap: 14px; margin-top: auto; padding: 13px 22px; border: 0; border-radius: 14px; background: var(--blue); color: white; font-size: 20px; font-weight: bold; text-align: center; text-decoration: none; cursor: pointer; }
+    .button:hover { filter: brightness(1.08); }
+    .teal .button { background: var(--teal); }
+    .button:focus-visible, a:focus-visible { outline: 3px solid #efad35; outline-offset: 3px; }
+    .notice { margin-top: 22px; padding: 22px 26px; border: 1px solid #f1d58c; border-radius: 18px; background: #fff7e3; color: #604316; }
+    .notice h2 { margin-bottom: 4px; color: #704d14; font-size: 25px; }
+    .notice .sub { margin: 0 0 12px; color: #806333; }
+    .notice ul { margin: 0; padding-left: 25px; }
+    .notice li + li { margin-top: 5px; }
+    footer { display: flex; justify-content: space-between; gap: 12px; padding: 22px 2px 30px; color: #56708e; font-size: 17px; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 600px); }
+      .masthead { padding: 14px 0 10px; }
+      .hero { margin: 9px 0 14px; padding: 24px 20px; border-radius: 19px; }
+      .hero::before { right: -120px; top: -130px; }
+      .hero::after { right: 11%; top: 15px; width: 48px; height: 48px; }
+      .eyebrow { max-width: 75%; font-size: 15px; letter-spacing: 1.2px; }
+      h1 { max-width: 95%; font-size: clamp(25px, 6vw, 33px); }
+      .hero p { margin-top: 11px; font-size: 18px; }
+      .grid { grid-template-columns: 1fr; gap: 13px; }
+      .card { gap: 12px; padding: 19px; border-radius: 19px; }
+      .icon { width: 48px; height: 48px; font-size: 26px; }
+      h2 { font-size: 26px; }
+      .facts { font-size: 17px; }
+      .desc { min-height: 0; font-size: 17px; }
+      .button { min-height: 52px; font-size: 18px; }
+      .notice { margin-top: 14px; padding: 17px; font-size: 17px; }
+      .notice h2 { font-size: 23px; }
+      footer { flex-direction: column; padding: 16px 2px 22px; font-size: 16px; }
+    }
+  </style>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="masthead wrap" aria-label="Banner đơn vị tổ chức và phối hợp">
+    <img class="banner" src="assets/banner-cum-thi.png" alt="Banner Cụm thi đua số 4, đơn vị đăng cai UTT và các đơn vị phối hợp">
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Cụm Đoàn số 4 mở rộng – Năm 2026</p>
+      <h1 id="page-title">Hội thi Rung Chuông Vàng tiếng Anh</h1>
+      <p>30 câu hỏi · 30 giây mỗi câu · 1 lượt thi</p>
+    </section>
+    <section class="grid" aria-label="Cuộc thi Rung Chuông Vàng">
+      <article class="card">
+        <div class="card-head"><span class="icon" aria-hidden="true">♧</span><span class="tag">Trực tuyến</span></div>
+        <h2>Rung Chuông Vàng</h2>
+        <div class="facts">30 câu hỏi · 30 giây mỗi câu · 1 lượt thi</div>
+        <p class="desc">Mỗi đề được chọn ngẫu nhiên 30 câu từ ngân hàng câu hỏi. Bạn có 30 giây cho mỗi câu; sau khi chọn đáp án, hệ thống tự chuyển câu và không thể quay lại.</p>
+        <button class="button" type="button" data-start="RCV">Tham gia dự thi <span aria-hidden="true">→</span></button>
+      </article>
+    </section>
+    <section class="notice" id="luu-y" aria-labelledby="notice-title">
+      <h2 id="notice-title">Lưu ý chung</h2>
+      <p class="sub">Áp dụng cho cuộc thi này.</p>
+      <strong>Lưu ý quan trọng</strong>
+      <ul>
+        <li>Mỗi thí sinh chỉ được tham gia dự thi 01 lần duy nhất đối với mỗi cuộc thi.</li>
+        <li>Trong quá trình làm bài, không chuyển tab, chuyển sang cửa sổ khác hoặc rời khỏi trang thi.</li>
+        <li>Vi phạm quy định này có thể bị ghi nhận để Ban Tổ chức xem xét theo thể lệ.</li>
+        <li>Với phần thi không cho phép quay lại, hãy kiểm tra kỹ đáp án trước khi xác nhận.</li>
+        <li>Nghiêm túc thực hiện các quy định của Ban Tổ chức.</li>
+      </ul>
+    </section>
+    <section class="ranking card" aria-labelledby="ranking-title">
+      <h2 id="ranking-title">Bảng xếp hạng</h2>
+      <p class="desc">Bảng chỉ hiển thị tên, điểm và trường; không công khai email hoặc mã sinh viên.</p>
+      <div class="app-actions"><button class="button app-secondary" type="button" data-ranking="RCV">Rung Chuông Vàng</button></div>
+      <div id="ranking-results" aria-live="polite"></div>
+    </section>
+    <footer><span>Ban Tổ chức · Cụm Đoàn số 4 mở rộng · 2026</span><a href="#admin" id="admin-link">Quản trị Ban Tổ chức</a></footer>
+  </main>
+  <div id="app" class="wrap" aria-live="polite"></div>
+  <script src="app-config.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

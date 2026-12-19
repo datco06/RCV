@@ -1,0 +1,9 @@
+name = "cum-doan-rcv-2026-api"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-18"
+workers_dev = true
+
+[vars]
+CONTEST_ID = "RCV"
+# Thay origin này bằng URL Pages của riêng cuộc thi.
+ALLOWED_ORIGIN = "https://YOUR_RCV_PAGES_DOMAIN"

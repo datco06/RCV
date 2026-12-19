@@ -1,0 +1,14 @@
+{
+  "name": "cum-doan-so-4-2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test worker/test/domain.test.js",
+    "dev:api": "wrangler dev --config wrangler.toml",
+    "deploy:api": "wrangler deploy --config wrangler.toml",
+    "dev:demo": "node dev-server.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
