@@ -1,2 +1,1 @@
-// Set apiBase to the dedicated RCV Worker URL before deploying the Pages site.
-window.APP_CONFIG = { apiBase: 'https://YOUR_RCV_WORKER_DOMAIN/api', contest: 'RCV' };
+window.APP_CONFIG = { apiBase: 'https://cum-doan-rcv-2026-api.datq01677.workers.dev/api', contest: 'RCV' };

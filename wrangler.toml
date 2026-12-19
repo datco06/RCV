@@ -6,8 +6,8 @@ workers_dev = true
 [vars]
 CONTEST_ID = "RCV"
 # Cập nhật domain Pages và URL Supabase của riêng RCV trước khi deploy.
-ALLOWED_ORIGIN = "https://YOUR_RCV_PAGES_DOMAIN"
-SUPABASE_URL = "https://YOUR_RCV_PROJECT.supabase.co"
+ALLOWED_ORIGIN = "https://uttrcv.pages.dev"
+SUPABASE_URL = "https://lfkxtepzdryqlhcmvevh.supabase.co"
 ADMIN_USERNAME = "tochuc"
 
 [secrets]
