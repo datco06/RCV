@@ -1,36 +1,42 @@
 # Rung Chuông Vàng tiếng Anh · Cụm Đoàn số 4 mở rộng 2026
 
-Project độc lập cho cuộc thi **Rung Chuông Vàng tiếng Anh**. Mỗi thư mục dùng một project Supabase riêng, một cơ sở dữ liệu riêng và một cổng Cloudflare Pages riêng.
+Cổng thi RCV độc lập với web LLCT, dùng project Supabase, Worker và Pages riêng.
 
-## Có sẵn
+## Luật thi và chức năng
 
-- `index.html`: trang chủ riêng cho cuộc thi này, dùng banner đơn vị và Times New Roman.
-- `dang-ky.html`, `app.js`, `app.css`: đăng ký, đăng nhập Google, phòng thi, đồng hồ, nộp bài, xếp hạng và quản trị.
-- `worker/src/index.js`: API Cloudflare Worker kết nối Supabase qua REST; khóa bí mật chỉ nằm phía máy chủ.
-- `supabase/migrations/001_init.sql`: bảng thí sinh, cấu hình cuộc thi, ngân hàng câu hỏi, phiên thi, đáp án, kết quả, nhật ký và các hàm ghi đáp án/nộp bài có transaction.
-- `supabase/seed.sql`: dữ liệu câu hỏi trích từ file Word đã gửi.
+- Mỗi lượt bốc ngẫu nhiên 30 câu từ ngân hàng RCV; ngân hàng có 100 câu trong bộ đề; 96 câu sử dụng được và 4 câu có dữ kiện/đáp án lựa chọn bị thiếu hoặc sai trong tài liệu gốc nên được giữ INACTIVE để tránh chấm nhầm.
+- Mỗi câu có 30 giây. Chọn đáp án sẽ lưu ở máy chủ rồi tự chuyển câu; hết giờ, máy chủ chuyển sang câu kế tiếp. Không có nút quay lại hoặc nút chuyển câu.
+- Tối đa một lượt thi cho mỗi mã sinh viên. Thời gian thi tối đa là 15 phút.
+- Tải lại trang trong một lượt đang thi sẽ khôi phục phiên và đáp án đã lưu.
+- Ban Tổ chức đăng nhập tại `/tochuc.html`; bảng thống kê, lịch mở/đóng, ngân hàng câu hỏi và xuất Excel ở `/thong-ke.html`.
+- Rời trang thi sẽ ghi nhận sự kiện và kết thúc lượt theo cơ chế chống gian lận.
+- Bảng xếp hạng công khai chỉ hiện tên, điểm, trường và thời gian.
 
-## Câu hỏi đã nhập
+## Cấu trúc
 
-94 câu trong Word; 90 câu đủ dữ liệu đang ACTIVE, 4 câu thiếu lựa chọn/giá trị trong file gốc được giữ INACTIVE để không đưa câu lỗi vào đề.
+- `index.html`, `dang-ky.html`, `tochuc.html`, `thong-ke.html`: các trang của cuộc thi.
+- `app.js`, `app.css`: giao diện đăng ký, phòng thi, thống kê và quản trị đã cấu hình riêng cho RCV.
+- `worker/src/index.js`: API RCV riêng; khóa Supabase và thông tin đăng nhập quản trị chỉ nằm phía Worker.
+- `supabase/migrations/001_init.sql`: schema và các hàm giao dịch lưu đáp án, tự chuyển câu, nộp bài.
+- `supabase/migrations/002_add_candidate_phone.sql`: nâng schema cho project đã cài migration cũ.
+- `supabase/seed.sql`: ngân hàng câu hỏi RCV.
 
-## Kết nối project Supabase
+## Chuẩn bị Supabase riêng
 
-1. Tạo một project Supabase riêng cho cổng thi này.
-2. Mở **SQL Editor** của project, chạy toàn bộ `supabase/migrations/001_init.sql`, sau đó chạy `supabase/seed.sql`.
-3. Trong Supabase Project Settings → API Keys, lấy **Project URL** và **Secret key**. Không đặt secret key trong JavaScript phía trình duyệt.
-4. Tạo file `.dev.vars` cạnh `wrangler.toml` từ `.dev.vars.example`. Điền `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, OAuth Client ID của Google, email quản trị, `CONTEST_ID=RCV` và origin local. File `.dev.vars` đã được Git ignore.
-5. Tạo Google OAuth Client ID loại Web và thêm `http://localhost:8788` cùng domain Pages sau này vào Authorized JavaScript origins.
+1. Dùng project Supabase dành riêng cho RCV.
+2. Với database mới, chạy `supabase/migrations/001_init.sql`, rồi `supabase/seed.sql` trong SQL Editor.
+3. Nếu project đã chạy migration `001` cũ, chỉ chạy thêm `supabase/migrations/002_add_candidate_phone.sql`.
+4. Lấy Project URL và Secret key. Chỉ cấu hình Secret key làm Worker secret, không đưa vào JavaScript hoặc Git.
+5. Database khởi tạo ở trạng thái đóng. Đăng nhập trang Ban Tổ chức để đặt lịch và mở cuộc thi.
 
-## Chạy local
-
-Trong Terminal tại thư mục project:
+## Chạy local với Supabase thật
 
 ```bash
 npm install
+cp .dev.vars.example .dev.vars
 ```
 
-Mở hai Terminal:
+Điền thông tin project RCV vào `.dev.vars`, sau đó chạy API và trang tĩnh ở hai Terminal:
 
 ```bash
 npm run dev:api
@@ -40,28 +46,27 @@ npm run dev:api
 npx wrangler pages dev . --port 8788
 ```
 
-Trong lúc thử local, đặt `apiBase` trong `app-config.js` thành `http://localhost:8787/api`, rồi mở `http://localhost:8788`. Đây là backend thật: thao tác đăng ký và dự thi sẽ ghi vào Supabase.
+Trong lúc chạy local, đặt `apiBase` trong `app-config.js` thành `http://localhost:8787/api`, rồi mở `http://localhost:8788`.
+
+`npm run dev:demo` chỉ là mô phỏng trong bộ nhớ, không dùng Supabase và không đại diện đầy đủ cho trang quản trị.
 
 ## Triển khai riêng lên Cloudflare
 
-1. Tạo Pages project riêng cho thư mục này bằng `npx wrangler pages project create`.
-2. Đặt các Worker secrets bằng từng lệnh sau và nhập giá trị khi Wrangler hỏi:
+1. Tạo một Pages project riêng cho RCV; dùng đúng domain `*.pages.dev` làm `ALLOWED_ORIGIN` trong `wrangler.toml`.
+2. Cập nhật `SUPABASE_URL` trong `wrangler.toml` thành URL project RCV.
+3. Tạo các Worker secrets, nhập giá trị khi Wrangler hỏi:
 
    ```bash
-   npx wrangler secret put SUPABASE_URL
    npx wrangler secret put SUPABASE_SECRET_KEY
-   npx wrangler secret put GOOGLE_OAUTH_CLIENT_ID
-   npx wrangler secret put ADMIN_EMAILS
+   npx wrangler secret put ADMIN_PASSWORD
+   npx wrangler secret put ADMIN_SESSION_SECRET
    ```
 
-   Không gửi secret key lên chat hoặc commit vào Git.
-3. Cập nhật `ALLOWED_ORIGIN` trong `wrangler.toml` bằng đúng domain Pages.
-4. Chạy `npm run deploy:api`, lấy Worker URL rồi thay `apiBase` trong `app-config.js` bằng `https://<worker-domain>/api`.
-5. Chạy `npx wrangler pages deploy . --project-name <ten-pages-project>`.
+   Dùng mật khẩu riêng và khóa phiên ngẫu nhiên tối thiểu 32 ký tự; không commit chúng.
+4. Triển khai API RCV bằng `npm run deploy:api`. Ghi lại Worker URL do Wrangler trả về.
+5. Đặt `apiBase` trong `app-config.js` thành `https://<RCV-worker-domain>/api` (không dùng Worker của LLCT).
+6. Triển khai website bằng `npx wrangler pages deploy . --project-name <rcv-pages-project>`.
 
-## Lưu ý
+## Dữ liệu và quyền riêng tư
 
-- Hai cuộc thi dùng hai project Supabase riêng theo yêu cầu. Danh sách thí sinh, lượt thi và kết quả không tự chia sẻ giữa hai project; mỗi cổng có dữ liệu đăng ký riêng.
-- Database mới đang đặt cuộc thi ở trạng thái đóng (`is_open=false`). Ban Tổ chức đăng nhập bằng Google account có trong `ADMIN_EMAILS`, duyệt thí sinh rồi mở cuộc thi trong trang quản trị.
-- `npm run dev:demo` chỉ mô phỏng giao diện trong bộ nhớ, không kết nối Supabase.
-- Cần cấu hình OAuth, nhập migration/seed và thử với tài khoản thí sinh nội bộ trước khi dùng thật.
+RCV và LLCT có cơ sở dữ liệu riêng, không dùng chung thông tin thí sinh hay kết quả. Bảng xếp hạng không trả email hoặc mã sinh viên. Secret key và mật khẩu chỉ tồn tại ở phía Worker.

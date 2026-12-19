@@ -14,6 +14,7 @@ create table if not exists public.candidates (
   student_id text primary key,
   full_name text not null,
   email text not null unique,
+  phone text not null default '',
   class_name text not null,
   faculty text not null,
   school text not null,

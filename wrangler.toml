@@ -5,5 +5,10 @@ workers_dev = true
 
 [vars]
 CONTEST_ID = "RCV"
-# Thay origin này bằng URL Pages của riêng cuộc thi.
+# Cập nhật domain Pages và URL Supabase của riêng RCV trước khi deploy.
 ALLOWED_ORIGIN = "https://YOUR_RCV_PAGES_DOMAIN"
+SUPABASE_URL = "https://YOUR_RCV_PROJECT.supabase.co"
+ADMIN_USERNAME = "tochuc"
+
+[secrets]
+required = ["SUPABASE_SECRET_KEY", "ADMIN_PASSWORD", "ADMIN_SESSION_SECRET"]
