@@ -7,7 +7,7 @@
   const isAdminDashboardPage = pagePath === '/thong-ke' || pagePath.endsWith('/thong-ke.html');
   const API = (window.APP_CONFIG && window.APP_CONFIG.apiBase) || '/api';
   const PORTAL_CONTEST = (window.APP_CONFIG && window.APP_CONFIG.contest) || null;
-  const state = { contest: null, session: null, questions: [], answers: {}, synced: {}, pending: false, skipping: false, position: 0, deadline: 0, questionDeadline: 0, tick: null, config: null, questionMapOpen: false, controlsObserver: null, controlsResizeHandler: null };
+  const state = { contest: null, session: null, questions: [], answers: {}, synced: {}, pending: false, submitting: false, submitAfterSave: null, skipping: false, position: 0, deadline: 0, questionDeadline: 0, tick: null, config: null, questionMapOpen: false, controlsObserver: null, controlsResizeHandler: null };
   const examStorageKey = `exam-session-${PORTAL_CONTEST || 'contest'}`;
   function savedSession() { try { const s=JSON.parse(localStorage.getItem(examStorageKey)||'null'); return s?.token&&s?.contest===PORTAL_CONTEST?s:null; } catch { return null; } }
   const schools = [
@@ -114,16 +114,29 @@
     document.addEventListener('keydown',onKey);document.body.append(modal);modal.querySelector('#confirm-close').focus();
   }
   async function chooseAnswer(q,option) {
+    if(state.pending||state.submitting)return;
     state.answers[q.id]=option; document.querySelectorAll('[data-answer]').forEach(b=>b.classList.toggle('chosen',b.dataset.answer===option));
     const status=document.querySelector('#save-state');status.textContent='';
-    state.pending=true;root.querySelector('#submit').disabled=true;
-    try {const saved=await api('/answers',{method:'POST',body:JSON.stringify({questionId:q.id,answer:option})});state.synced[q.id]=option;status.textContent='';if(state.session.contest==='RCV'){state.position=saved.nextPosition-1;state.questionDeadline=Date.parse(saved.questionDeadline);if(state.position>=state.questions.length)return submitExam('HOAN_THANH');renderExam();}}
-    catch(e){status.textContent=`Chưa lưu: ${e.message}. Hãy kiểm tra kết nối; không nộp cho tới khi đồng bộ.`;}
-    finally{state.pending=false;const submit=root.querySelector('#submit');if(submit)submit.disabled=false;}
+    state.pending=true;root.querySelectorAll('[data-answer]').forEach(b=>b.disabled=true);status.textContent='Đang lưu đáp án…';
+    try {
+      const saved=await api('/answers',{method:'POST',body:JSON.stringify({questionId:q.id,answer:option})});
+      state.synced[q.id]=option;
+      if(state.session?.contest==='RCV'){state.position=saved.nextPosition-1;state.questionDeadline=Date.parse(saved.questionDeadline);}
+      const queuedReason=state.submitAfterSave||(state.session?.contest==='RCV'&&state.position>=state.questions.length?'HOAN_THANH':null);
+      state.pending=false;
+      if(queuedReason){state.submitAfterSave=null;await submitExam(queuedReason);return;}
+      if(state.session?.contest==='RCV'){renderExam();return;}
+      const saveStatus=root.querySelector('#save-state');if(saveStatus)saveStatus.textContent='';
+    } catch(e) {
+      const saveStatus=root.querySelector('#save-state');if(saveStatus)saveStatus.textContent=`Chưa lưu được: ${e.message}. Chọn lại đáp án để thử lưu lại.`;
+    } finally {
+      state.pending=false;
+      root.querySelectorAll('[data-answer]').forEach(b=>b.disabled=false);
+    }
   }
   function move(delta){state.position=Math.max(0,Math.min(state.questions.length-1,state.position+delta));renderExam();}
   function startClock(){
-    const tick=async()=>{if(!state.session)return;const now=Date.now();const left=Math.max(0,Math.ceil((state.deadline-now)/1000));const qleft=state.session.contest==='RCV'?Math.max(0,Math.ceil((state.questionDeadline-now)/1000)):left;const el=document.querySelector('#timer');if(el)el.textContent=Number.isFinite(left)?(state.session.contest==='RCV'?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} · ${qleft}s`:`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`):'--:--';if(Number.isFinite(state.deadline)&&now>=state.deadline){submitExam('HET_GIO');return;}if(state.session.contest==='RCV'&&Number.isFinite(state.questionDeadline)&&now>=state.questionDeadline&&!state.skipping&&!state.pending){state.skipping=true;try{const r=await api('/skip',{method:'POST',body:'{}'});state.position=r.nextPosition-1;state.questionDeadline=Date.parse(r.questionDeadline);if(state.position>=state.questions.length)await submitExam('HOAN_THANH');else renderExam();}catch(e){const status=document.querySelector('#save-state');if(status)status.textContent=`Không đồng bộ được chuyển câu: ${e.message}`;}finally{state.skipping=false;}}};
+    const tick=async()=>{if(!state.session||state.submitting)return;const now=Date.now();const left=Math.max(0,Math.ceil((state.deadline-now)/1000));const qleft=state.session.contest==='RCV'?Math.max(0,Math.ceil((state.questionDeadline-now)/1000)):left;const el=document.querySelector('#timer');if(el)el.textContent=Number.isFinite(left)?(state.session.contest==='RCV'?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} · ${qleft}s`:`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`):'--:--';if(Number.isFinite(state.deadline)&&now>=state.deadline){if(state.pending){state.submitAfterSave=state.submitAfterSave||'HET_GIO';const status=document.querySelector('#save-state');if(status)status.textContent='Đã hết giờ. Đang chờ lưu đáp án để tự nộp bài…';}else if(state.submitAfterSave){const status=document.querySelector('#save-state');if(status)status.textContent='Chưa lưu được đáp án. Chọn lại đáp án để thử lưu và tự nộp bài.';}else submitExam('HET_GIO');return;}if(state.session.contest==='RCV'&&Number.isFinite(state.questionDeadline)&&now>=state.questionDeadline&&!state.skipping&&!state.pending){state.skipping=true;try{const r=await api('/skip',{method:'POST',body:'{}'});state.position=r.nextPosition-1;state.questionDeadline=Date.parse(r.questionDeadline);if(state.position>=state.questions.length)await submitExam('HOAN_THANH');else renderExam();}catch(e){const status=document.querySelector('#save-state');if(status)status.textContent=`Không đồng bộ được chuyển câu: ${e.message}`;}finally{state.skipping=false;}}};
     tick();
     if(!state.tick)state.tick=setInterval(tick,250);
   }
@@ -149,7 +162,7 @@
     }
   }
   document.addEventListener('visibilitychange',reportVisibility);
-  async function submitExam(reason){if(!state.session)return;if(state.pending)return alert('Đáp án đang được lưu. Chờ hệ thống xác nhận rồi nộp bài.');if(Object.entries(state.answers).some(([id,a])=>state.synced[id]!==a))return alert('Có đáp án chưa được máy chủ xác nhận. Kiểm tra kết nối và lưu lại trước khi nộp.');clearInterval(state.tick);try{const result=await api('/submit',{method:'POST',body:JSON.stringify({reason})});localStorage.removeItem(examStorageKey);state.session=null;setExamMode(false);const message=result.status==='KHONG_DAT'?'':result.message;show(`<section class="app-panel"><h2>Kết quả bài thi</h2><p>Điểm: <b>${esc(result.score)} / ${esc(result.total)}</b> · Đúng ${esc(result.correct)} · Sai ${esc(result.wrong)} · Bỏ trống ${esc(result.blank)}</p><p>Trạng thái: <b>${esc(resultStatusLabel(result.status))}</b></p>${message?`<p>${esc(message)}</p>`:''}<a class="button" href="/">Về trang chủ</a></section>`);document.querySelector('.back-home-link')?.remove();}catch(e){show(`<section class="app-panel">${alertBox(`Chưa xác nhận nộp bài thành công: ${e.message}. Hãy giữ trang mở và thử lại.`)}<button class="button" id="retry-submit">Thử nộp lại</button></section>`);document.querySelector('#retry-submit').onclick=()=>submitExam(reason);}}
+  async function submitExam(reason){if(!state.session||state.submitting)return;if(state.pending){state.submitAfterSave=reason;const status=document.querySelector('#save-state');if(status)status.textContent='Đang lưu đáp án. Bài thi sẽ tự nộp ngay sau khi lưu xong…';const submit=root.querySelector('#submit');if(submit){submit.disabled=true;submit.textContent='Đang lưu đáp án…';}return;}if(Object.entries(state.answers).some(([id,a])=>state.synced[id]!==a))return alert('Có đáp án chưa được máy chủ xác nhận. Chọn lại đáp án để lưu rồi hệ thống sẽ tự nộp.');state.submitting=true;clearInterval(state.tick);try{const result=await api('/submit',{method:'POST',body:JSON.stringify({reason})});localStorage.removeItem(examStorageKey);state.session=null;setExamMode(false);const message=result.status==='KHONG_DAT'?'':result.message;show(`<section class="app-panel"><h2>Kết quả bài thi</h2><p>Điểm: <b>${esc(result.score)} / ${esc(result.total)}</b> · Đúng ${esc(result.correct)} · Sai ${esc(result.wrong)} · Bỏ trống ${esc(result.blank)}</p><p>Trạng thái: <b>${esc(resultStatusLabel(result.status))}</b></p>${message?`<p>${esc(message)}</p>`:''}<a class="button" href="/">Về trang chủ</a></section>`);document.querySelector('.back-home-link')?.remove();}catch(e){state.submitting=false;show(`<section class="app-panel">${alertBox(`Chưa xác nhận nộp bài thành công: ${e.message}. Hãy giữ trang mở và thử lại.`)}<button class="button" id="retry-submit">Thử nộp lại</button></section>`);document.querySelector('#retry-submit').onclick=()=>submitExam(reason);}}
   async function finishExam(){await submitExam('HOAN_THANH');}
   const adminStorageKey='uttllc-admin-session';
   const adminHeaders=token=>({Authorization:`Bearer ${token}`});
