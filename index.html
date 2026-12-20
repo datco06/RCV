@@ -52,9 +52,8 @@
     .card .button { min-height: 57px; margin-top: auto; border-radius: 10px; background: var(--color-primary); font-size: 20px; }
     .card .button:hover { background: #294f7a; }
     .notice { margin-top: 22px; padding: 22px 26px; border: 1px solid #d3deeb; border-left: 4px solid #b47c19; border-radius: 14px; background: #f0f4f9; color: #344c68; }
-    .notice h2 { margin-bottom: 4px; color: var(--color-primary); font-size: 24px; }
-    .notice .sub { margin: 0 0 12px; color: var(--color-muted); }
-    .notice ul { margin: 7px 0 0; padding-left: 24px; }
+    .notice h2 { margin: 0 0 4px; color: var(--color-primary); font-size: 24px; }
+    .notice ol { margin: 7px 0 0; padding-left: 24px; }
     .notice li + li { margin-top: 5px; }
     footer { display: flex; justify-content: space-between; gap: 12px; padding: 22px 2px 30px; color: #536b84; font-size: 16px; }
     @media (max-width: 900px) {
@@ -85,11 +84,10 @@
       footer { flex-direction: column; padding: 16px 2px 22px; font-size: 16px; }
     }
     @media (min-width: 761px) and (min-height: 680px) {
-      html, body { height: 100%; }
-      body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+      body { min-height: 100vh; display: flex; flex-direction: column; }
       .masthead.wrap { flex: 0 0 auto; }
       .banner { max-height: 18vh; }
-      main.wrap { width: min(1320px, calc(100% - 56px)); min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 6px; }
+      main.wrap { width: min(1320px, calc(100% - 56px)); flex: 1 0 auto; display: flex; flex-direction: column; padding-bottom: 6px; }
       .hero { flex: 0 0 auto; margin: 10px 0 13px; padding: clamp(17px, 2.4vh, 28px) clamp(23px, 3vw, 42px); border-radius: 18px; }
       .hero::before { width: min(32vh, 270px); right: 8%; top: -42%; }
       .hero::after { width: 46px; right: 16%; top: 13%; }
@@ -107,8 +105,7 @@
       .card .button { min-height: 44px; font-size: 17px; }
       .notice { flex: 0 0 auto; margin-top: 10px; padding: 10px 15px; font-size: 14px; line-height: 1.35; }
       .notice h2 { margin: 0; font-size: 18px; }
-      .notice .sub { display: none; }
-      .notice ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; margin: 4px 0 0; padding-left: 18px; }
+      .notice ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; margin: 4px 0 0; padding-left: 18px; }
       .notice li + li { margin-top: 0; }
       footer { flex: 0 0 auto; padding: 9px 2px 0; font-size: 13px; }
       #app:empty { display: none; }
@@ -117,7 +114,6 @@
       .banner { max-height: 15vh; }
       .hero { margin-top: 7px; margin-bottom: 9px; padding-top: 13px; padding-bottom: 13px; }
       .notice { padding-top: 7px; padding-bottom: 7px; }
-      .notice ul { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 12px; }
       footer { padding-top: 5px; }
     }
   </style>
@@ -143,16 +139,15 @@
       </article>
     </section>
     <section class="notice" id="luu-y" aria-labelledby="notice-title">
-      <h2 id="notice-title">Lưu ý chung</h2>
-      <p class="sub">Áp dụng cho cuộc thi này.</p>
-      <strong>Lưu ý quan trọng</strong>
-      <ul>
-        <li>Mỗi thí sinh chỉ được tham gia dự thi 01 lần duy nhất đối với mỗi cuộc thi.</li>
-        <li>Trong quá trình làm bài, không chuyển tab, chuyển sang cửa sổ khác hoặc rời khỏi trang thi.</li>
-        <li>Vi phạm quy định này có thể bị ghi nhận để Ban Tổ chức xem xét theo thể lệ.</li>
-        <li>Chọn đáp án sẽ chuyển ngay sang câu kế tiếp; hết 40 giây hệ thống cũng tự chuyển và không thể quay lại.</li>
-        <li>Nghiêm túc thực hiện các quy định của Ban Tổ chức.</li>
-      </ul>
+      <h2 id="notice-title">LƯU Ý KHI THAM GIA DỰ THI</h2>
+      <ol>
+        <li>Mỗi thí sinh chỉ được tham gia dự thi 01 lần duy nhất.</li>
+        <li>Trong quá trình làm bài, nghiêm cấm chuyển tab, chuyển cửa sổ hoặc rời khỏi trang thi. Mọi hành vi chuyển tab đều có thể bị hệ thống ghi nhận và được xem là vi phạm quy chế thi.</li>
+        <li>Đối với các câu hỏi không cho phép quay lại, thí sinh cần kiểm tra kỹ đáp án trước khi xác nhận.</li>
+        <li>Thí sinh nghiêm túc thực hiện các quy định của Ban Tổ chức.</li>
+        <li>Mọi trường hợp vi phạm quy chế sẽ được Ban Tổ chức ghi nhận và xem xét xử lý theo thể lệ cuộc thi.</li>
+        <li>Thí sinh cần chuẩn bị thiết bị và đường truyền Internet ổn định trước khi bắt đầu. Hãy đọc kỹ hướng dẫn và cân nhắc trước khi thực hiện bài thi.</li>
+      </ol>
     </section>
     <section class="card ranking" id="ranking-panel" hidden aria-labelledby="ranking-title"><h2 id="ranking-title">Bảng xếp hạng</h2><p class="desc">Chỉ hiển thị tên, điểm và trường của thí sinh.</p><div id="ranking-results" aria-live="polite"></div></section><footer><span>Ban Tổ chức · Cụm Đoàn số 4 · 2026</span></footer>
   </main>
