@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{
         const body=await readBody(req),c=body.candidate||{},contest=body.contest;
         if(!['RCV','LLCT'].includes(contest)||!c.email||!c.hoTen||!c.maSinhVien||!c.lop||!c.khoa||!c.sdt||!allowedSchools.includes(c.truong))return send(res,{error:'Điền đủ thông tin thí sinh.'},400);
         if([...sessions.values()].some(s=>s.candidate.maSinhVien===c.maSinhVien&&s.contest===contest))return send(res,{error:'Tài khoản demo đã dùng lượt thi này. Hãy đổi mã SV demo để thử lại.'},400);
-        const id=randomUUID(),secret=randomBytes(24).toString('hex'),started=Date.now(),duration=contest==='RCV'?900000:1200000,qs=questions(contest);const s={id,token:`${id}.${secret}`,contest,candidate:c,questions:qs,answers:{},started,deadline:started+duration,position:0,qDeadline:contest==='RCV'?started+30000:0,status:'DANG_THI'};sessions.set(id,s);
+        const id=randomUUID(),secret=randomBytes(24).toString('hex'),started=Date.now(),duration=contest==='RCV'?1500000:1200000,qs=questions(contest);const s={id,token:`${id}.${secret}`,contest,candidate:c,questions:qs,answers:{},started,deadline:started+duration,position:0,qDeadline:contest==='RCV'?started+40000:0,status:'DANG_THI'};sessions.set(id,s);
         return send(res,{sessionId:id,sessionToken:s.token,deadline:new Date(s.deadline).toISOString(),questionDeadline:s.qDeadline?new Date(s.qDeadline).toISOString():null,questions:qs.map(({dapAn,...q})=>q)},201);
       }
       if(req.method==='POST'&&url.pathname==='/api/resume'){
