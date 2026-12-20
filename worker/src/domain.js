@@ -2,13 +2,26 @@ export const RULES = {
   RCV: { count: 30, durationSeconds: 25 * 60, perQuestionSeconds: 40, pass: 0 },
   LLCT: { count: 35, durationSeconds: 20 * 60, perQuestionSeconds: null, pass: 25 },
 };
+export function indexQuestions(rows) {
+  const byId=new Map();
+  for(const q of rows){
+    if(q.trangThai==='ACTIVE' && q.id && q.noiDung && q.A && q.B && q.C && q.D && /^[ABCD]$/.test(q.dapAn))
+      byId.set(q.id,q);
+  }
+  return {byId,ids:[...byId.keys()]};
+}
 export function chooseQuestions(rows, contest, random=Math.random) {
   const rule=RULES[contest]; if(!rule) throw new Error('Cuộc thi không hợp lệ');
-  const active=rows.filter(q=>q.trangThai==='ACTIVE' && q.id && q.noiDung && q.A && q.B && q.C && q.D && /^[ABCD]$/.test(q.dapAn));
-  if(active.length<rule.count) throw new Error(`Ngân hàng ${contest} chưa đủ ${rule.count} câu hợp lệ`);
-  const pool=[...active];
-  for(let i=pool.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  return pool.slice(0,rule.count);
+  const {byId,ids}=Array.isArray(rows)?indexQuestions(rows):rows;
+  if(ids.length<rule.count) throw new Error('Ngân hàng '+contest+' chưa đủ '+rule.count+' câu hợp lệ');
+  // Partial Fisher-Yates. Only store the swapped indices for this exam.
+  const swaps=new Map(), selected=[];
+  for(let i=0;i<rule.count;i++){
+    const j=i+Math.floor(random()*(ids.length-i));
+    selected.push(byId.get(ids[swaps.get(j)??j]));
+    swaps.set(j,swaps.get(i)??i);
+  }
+  return selected;
 }
 export function grade(questions, answerRows) {
   const answers=new Map();

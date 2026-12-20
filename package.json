@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node build.mjs",
     "test": "node --test worker/test/domain.test.js",
     "dev:api": "wrangler dev --config wrangler.toml",
     "deploy:api": "wrangler deploy --config wrangler.toml",

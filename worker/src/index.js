@@ -1,4 +1,4 @@
-import { RULES, chooseQuestions, grade, publicQuestion, resultStatus } from './domain.js';
+import { RULES, indexQuestions, chooseQuestions, publicQuestion } from './domain.js';
 
 const FIELDS=['email','hoTen','maSinhVien','lop','khoa','truong','sdt'];
 const SCHOOLS=['Trường Đại học Công nghệ Giao thông vận tải','Đại học Phenikaa','Trường Đại học Đại Nam','Trường Đại học Kiến trúc Hà Nội','Trường Đại học Lâm nghiệp','Trường Đại học Nghệ thuật Sư phạm Trung ương','Trường Đại học Sư phạm Thể dục Thể thao'];
@@ -48,8 +48,9 @@ async function loadQuestions(env,id){
   if(cached?.pending)return cached.pending;
   const pending=(async()=>{
     const rows=await list(env,'questions',{contest_id:`eq.${id}`,status:'eq.ACTIVE',select:'id,contest_id,topic,body,choice_a,choice_b,choice_c,choice_d,correct_answer,points,status',order:'id.asc',limit:1200});
-    const questions=rows.map(asQuestion);
-    questionBankCache.set(id,{questions,expiresAt:Date.now()+QUESTION_BANK_CACHE_MS});
+    const questions=indexQuestions(rows.map(asQuestion));
+    if(questionBankCache.get(id)?.pending===pending)
+      questionBankCache.set(id,{questions,expiresAt:Date.now()+QUESTION_BANK_CACHE_MS});
     return questions;
   })();
   questionBankCache.set(id,{pending,expiresAt:0});
@@ -57,7 +58,7 @@ async function loadQuestions(env,id){
 }
 function publicQuestions(questions){return questions.map(publicQuestion);}
 
-async function createSession(body,env){
+async function createSession(body,env,batchMode=false){
   const id=contestId(env),c=body.candidate||{};if(body.contest!==id)throw new Error('Cuộc thi không thuộc cổng thi này.');requireFields(c);
   if(!isOpen(await getContest(env)))throw new Error('Cuộc thi chưa được mở.');
   const studentId=String(c.maSinhVien).trim(),email=String(c.email).trim().toLowerCase(),phone=String(c.sdt).replace(/[\s.-]/g,'');
@@ -71,22 +72,50 @@ async function createSession(body,env){
   else await insert(env,'candidates',{student_id:studentId,...candidateRow});
   const pool=await loadQuestions(env,id),questions=chooseQuestions(pool,id);const sessionId=crypto.randomUUID(),secret=b64u(crypto.getRandomValues(new Uint8Array(32))),started=new Date(),deadline=new Date(started.getTime()+RULES[id].durationSeconds*1000),candidate={email,hoTen:candidateRow.full_name,maSinhVien:studentId,lop:candidateRow.class_name,khoa:candidateRow.faculty,truong:candidateRow.school,sdt:phone};
   const questionDeadline=id==='RCV'?new Date(started.getTime()+RULES[id].perQuestionSeconds*1000).toISOString():null;
-  const row={id:sessionId,candidate_id:studentId,contest_id:id,started_at:started.toISOString(),deadline:deadline.toISOString(),last_seen:started.toISOString(),status:'DANG_THI',violations:0,exam:questions,token_hash:await sha256(secret),candidate_snapshot:candidate,rcv_position:1,rcv_question_deadline:questionDeadline};
-  await insert(env,'sessions',row);
-  return {sessionId,sessionToken:`${sessionId}.${secret}`,deadline:deadline.toISOString(),questionDeadline,questions:publicQuestions(questions)};
+  const row={batch_mode:batchMode,id:sessionId,candidate_id:studentId,contest_id:id,started_at:started.toISOString(),deadline:deadline.toISOString(),last_seen:started.toISOString(),status:'DANG_THI',violations:0,exam:questions,token_hash:await sha256(secret),candidate_snapshot:candidate,rcv_position:1,rcv_question_deadline:questionDeadline};
+  await db(env,'sessions',{method:'POST',headers:{prefer:'return=minimal'},body:JSON.stringify(row)});
+  return {serverNow:nowISO(),perQuestionSeconds:RULES[id].perQuestionSeconds,sessionId,sessionToken:`${sessionId}.${secret}`,deadline:deadline.toISOString(),questionDeadline,questions:publicQuestions(questions)};
 }
-async function sessionForToken(req,env,allowFinished=false){const token=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');const [sid,secret]=token.split('.');if(!sid||!secret)throw new Error('Phiên đăng nhập thi không hợp lệ.');const rows=await list(env,'sessions',{id:`eq.${sid}`,select:'*',limit:1}),s=rows[0];if(!s||s.token_hash!==await sha256(secret))throw new Error('Không tìm thấy phiên thi.');if(!allowFinished&&s.status!=='DANG_THI')throw new Error('Phiên thi đã kết thúc.');return {session:s,secret,tokenHash:s.token_hash};}
+async function sessionForToken(req,env,allowFinished=false,resuming=false){const token=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');const [sid,secret]=token.split('.');if(!sid||!secret)throw new Error('Phiên đăng nhập thi không hợp lệ.');const rows=await list(env,'sessions',{id:`eq.${sid}`,select:'*',limit:1}),s=rows[0];if(!s||s.token_hash!==await sha256(secret))throw new Error('Không tìm thấy phiên thi.');if(s.batch_mode&&!resuming)throw new Error('Hãy nộp toàn bộ bài thi.');if(!allowFinished&&s.status!=='DANG_THI')throw new Error('Phiên thi đã kết thúc.');return {session:s,secret,tokenHash:s.token_hash};}
 async function resumeSession(req,env){
-  const {session:s}=await sessionForToken(req,env,true);
+  const {session:s}=await sessionForToken(req,env,true,true);
   if(s.contest_id!==contestId(env))throw new Error('Phiên thi không thuộc cổng này.');
   if(s.status!=='DANG_THI'){
-    const result=(await list(env,'results',{session_id:`eq.${s.id}`,select:'*',limit:1}))[0];
+    const result=(await list(env,'results',{session_id:`eq.${s.id}`,select:'score,total,correct,wrong,blank,status',limit:1}))[0];
     if(!result)throw new Error('Phiên thi đã kết thúc.');
     return {finished:true,result};
   }
-  if(Date.now()>Date.parse(s.deadline))throw new Error('Phiên thi đã hết giờ. Hãy liên hệ Ban Tổ chức để đối soát.');
-  const answerRows=await list(env,'answers',{session_id:`eq.${s.id}`,select:'question_id,answer'}),answers=Object.fromEntries(answerRows.map(a=>[a.question_id,a.answer]));
-  return {sessionId:s.id,contest:s.contest_id,deadline:s.deadline,questionDeadline:s.rcv_question_deadline,position:s.rcv_position,questions:publicQuestions(s.exam),answers};
+  if(Date.now()>Date.parse(s.deadline)+5000)return {code:'EXPIRED',error:'Phiên thi đã hết giờ.'};
+  const answerRows=s.batch_mode?[]:await list(env,'answers',{session_id:`eq.${s.id}`,select:'question_id,answer'}),answers=Object.fromEntries(answerRows.map(a=>[a.question_id,a.answer]));
+  return {serverNow:nowISO(),perQuestionSeconds:RULES[s.contest_id].perQuestionSeconds,sessionId:s.id,contest:s.contest_id,deadline:s.deadline,questionDeadline:s.rcv_question_deadline,position:s.rcv_position,questions:publicQuestions(s.exam),answers};
+}
+async function submitBatch(req,env,headers){
+  const token=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');
+  const [sid,secret,extra]=token.split('.');
+  if(extra!==undefined||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(sid)||!secret){
+    return json({error:'Phiên thi không hợp lệ.'},401,headers);
+  }
+  const body=await req.json(), receivedAt=nowISO(), id=contestId(env);
+  const answers=body?.answers;
+  if(!Array.isArray(answers)||answers.length!==RULES[id].count)
+    return json({error:'Số câu không khớp với đề thi.'},400,headers);
+  const ids=new Set();
+  for(const row of answers){
+    if(typeof row?.questionId!=='string'||!row.questionId||ids.has(row.questionId)||
+       ![null,'A','B','C','D'].includes(row.answerId))
+      return json({error:'Mã câu hỏi hoặc đáp án không hợp lệ.'},400,headers);
+    ids.add(row.questionId);
+  }
+  const reason=body.event==='AN_TAB'?'AUTO_VI_PHAM_AN_TAB':
+    ['TU_NOP','HET_GIO','HOAN_THANH'].includes(body.reason)?body.reason:'TU_NOP';
+  const result=await rpc(env,'submit_exam_batch',{
+    p_session_id:sid,p_token_hash:await sha256(secret),p_contest_id:id,
+    p_received_at:receivedAt,p_reason:reason,p_client_time:String(body.clientTime||'').slice(0,50),
+    p_answers:answers.map(({questionId,answerId})=>({questionId,answerId}))
+  });
+  if(result?.error)return json(result,result.code==='EXPIRED'?410:400,headers);
+  if(!result?.status)throw new Error('Chưa nhận được kết quả.');
+  return json(result,200,headers);
 }
 async function answer(body,env,ctx){const s=ctx.session,id=contestId(env);if(s.contest_id!==id)throw new Error('Phiên thi không thuộc cổng này.');const saved=await rpc(env,'save_exam_answer',{p_session_id:s.id,p_question_id:body.questionId,p_answer:body.answer,p_now:nowISO(),p_token_hash:ctx.tokenHash});return saved;}
 async function skip(body,env,ctx){return rpc(env,'skip_rcv_question',{p_session_id:ctx.session.id,p_now:nowISO(),p_token_hash:ctx.tokenHash});}
@@ -174,8 +203,13 @@ export default {async fetch(req,env){const headers=cors(req,env);if(req.method==
   if(req.method==='GET'&&url.pathname==='/api/config')return json(await config(env),200,headers);
   if(req.method==='GET'&&url.pathname==='/api/ranking')return json(await publicRanking(env),200,headers);
   if(req.method==='POST'&&url.pathname==='/api/admin/login')return json(await createAdminSession(await req.json(),env),200,headers);
+  if(req.method==='POST'&&url.pathname==='/api/sessions-batch')return json(await createSession(await req.json(),env,true),201,headers);
+  if(req.method==='POST'&&url.pathname==='/api/submit-batch')return await submitBatch(req,env,headers);
   if(req.method==='POST'&&url.pathname==='/api/sessions')return json(await createSession(await req.json(),env),201,headers);
-  if(req.method==='POST'&&url.pathname==='/api/resume')return json(await resumeSession(req,env),200,headers);
+  if(req.method==='POST'&&url.pathname==='/api/resume'){
+    const data=await resumeSession(req,env);
+    return json(data,data.error?410:200,headers);
+  }
   if(req.method==='POST'&&url.pathname==='/api/answers'){const ctx=await sessionForToken(req,env);return json(await answer(await req.json(),env,ctx),200,headers);}
   if(req.method==='POST'&&url.pathname==='/api/skip'){const ctx=await sessionForToken(req,env);return json(await skip(await req.json(),env,ctx),200,headers);}
   if(req.method==='POST'&&url.pathname==='/api/submit'){const ctx=await sessionForToken(req,env,true);return json(await finish(await req.json(),env,ctx),200,headers);}
