@@ -5,7 +5,7 @@ Cổng thi RCV độc lập với web LLCT, dùng project Supabase, Worker và P
 ## Luật thi và chức năng
 
 - Mỗi lượt bốc ngẫu nhiên 30 câu từ ngân hàng RCV; ngân hàng có 100 câu trong bộ đề; 96 câu sử dụng được và 4 câu có dữ kiện/đáp án lựa chọn bị thiếu hoặc sai trong tài liệu gốc nên được giữ INACTIVE để tránh chấm nhầm.
-- Mỗi câu có 30 giây. Chọn đáp án sẽ lưu ở máy chủ rồi tự chuyển câu; hết giờ, máy chủ chuyển sang câu kế tiếp. Không có nút quay lại hoặc nút chuyển câu.
+- Mỗi câu có 40 giây. Chọn đáp án sẽ lưu ở máy chủ rồi tự chuyển câu; hết giờ, máy chủ chuyển sang câu kế tiếp. Không có nút quay lại hoặc nút chuyển câu.
 - Tối đa một lượt thi cho mỗi mã sinh viên. Thời gian thi tối đa là 15 phút.
 - Tải lại trang trong một lượt đang thi sẽ khôi phục phiên và đáp án đã lưu.
 - Ban Tổ chức đăng nhập tại `/tochuc.html`; bảng thống kê, lịch mở/đóng, ngân hàng câu hỏi và xuất Excel ở `/thong-ke.html`.

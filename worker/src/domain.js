@@ -1,5 +1,5 @@
 export const RULES = {
-  RCV: { count: 30, durationSeconds: 20 * 60, perQuestionSeconds: 30, pass: 0 },
+  RCV: { count: 30, durationSeconds: 25 * 60, perQuestionSeconds: 40, pass: 0 },
   LLCT: { count: 35, durationSeconds: 20 * 60, perQuestionSeconds: null, pass: 25 },
 };
 export function chooseQuestions(rows, contest, random=Math.random) {

@@ -70,7 +70,7 @@ async function createSession(body,env){
   if(byStudent)await patch(env,'candidates',{student_id:`eq.${studentId}`},candidateRow);
   else await insert(env,'candidates',{student_id:studentId,...candidateRow});
   const pool=await loadQuestions(env,id),questions=chooseQuestions(pool,id);const sessionId=crypto.randomUUID(),secret=b64u(crypto.getRandomValues(new Uint8Array(32))),started=new Date(),deadline=new Date(started.getTime()+RULES[id].durationSeconds*1000),candidate={email,hoTen:candidateRow.full_name,maSinhVien:studentId,lop:candidateRow.class_name,khoa:candidateRow.faculty,truong:candidateRow.school,sdt:phone};
-  const questionDeadline=id==='RCV'?new Date(started.getTime()+30000).toISOString():null;
+  const questionDeadline=id==='RCV'?new Date(started.getTime()+RULES[id].perQuestionSeconds*1000).toISOString():null;
   const row={id:sessionId,candidate_id:studentId,contest_id:id,started_at:started.toISOString(),deadline:deadline.toISOString(),last_seen:started.toISOString(),status:'DANG_THI',violations:0,exam:questions,token_hash:await sha256(secret),candidate_snapshot:candidate,rcv_position:1,rcv_question_deadline:questionDeadline};
   await insert(env,'sessions',row);
   return {sessionId,sessionToken:`${sessionId}.${secret}`,deadline:deadline.toISOString(),questionDeadline,questions:publicQuestions(questions)};

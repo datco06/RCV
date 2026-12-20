@@ -15,7 +15,7 @@ const server=createServer(async(req,res)=>{
   if(req.method==='OPTIONS'){res.writeHead(204,{'access-control-allow-origin':'http://127.0.0.1:8788','access-control-allow-headers':'Content-Type,Authorization','access-control-allow-methods':'GET,POST,OPTIONS'});return res.end();}
   try{
     if(url.pathname.startsWith('/api/')){
-      if(req.method==='GET'&&url.pathname==='/api/config')return send(res,{program:'Local demo – Cụm Đoàn số 4',open:true,localDemo:true,rules:{RCV:{count:30,durationSeconds:900,perQuestionSeconds:30},LLCT:{count:35,durationSeconds:1200,pass:25}}});
+      if(req.method==='GET'&&url.pathname==='/api/config')return send(res,{program:'Local demo – Cụm Đoàn số 4',open:true,localDemo:true,rules:{RCV:{count:30,durationSeconds:1500,perQuestionSeconds:40},LLCT:{count:35,durationSeconds:1200,pass:25}}});
       if(req.method==='POST'&&url.pathname==='/api/sessions'){
         const body=await readBody(req),c=body.candidate||{},contest=body.contest;
         if(!['RCV','LLCT'].includes(contest)||!c.email||!c.hoTen||!c.maSinhVien||!c.lop||!c.khoa||!c.sdt||!allowedSchools.includes(c.truong))return send(res,{error:'Điền đủ thông tin thí sinh.'},400);
@@ -29,11 +29,11 @@ const server=createServer(async(req,res)=>{
       const s=authorized(req);if(!s)return send(res,{error:'Phiên demo không hợp lệ.'},401);
       if(req.method==='POST'&&url.pathname==='/api/answers'){
         const b=await readBody(req),idx=s.questions.findIndex(q=>q.id===b.questionId);if(idx<0||!['A','B','C','D'].includes(b.answer))return send(res,{error:'Câu hoặc đáp án không hợp lệ.'},400);
-        if(s.contest==='RCV'){if(idx!==s.position)return send(res,{error:'Không thể quay lại câu trước.'},400);s.answers[b.questionId]=b.answer;s.position++;s.qDeadline=Date.now()+30000;return send(res,{saved:true,nextPosition:s.position+1,questionDeadline:s.position<s.questions.length?new Date(s.qDeadline).toISOString():''});}
+        if(s.contest==='RCV'){if(idx!==s.position)return send(res,{error:'Không thể quay lại câu trước.'},400);s.answers[b.questionId]=b.answer;s.position++;s.qDeadline=Date.now()+40000;return send(res,{saved:true,nextPosition:s.position+1,questionDeadline:s.position<s.questions.length?new Date(s.qDeadline).toISOString():''});}
         s.answers[b.questionId]=b.answer;return send(res,{saved:true});
       }
       if(req.method==='POST'&&url.pathname==='/api/skip'){
-        if(s.contest!=='RCV')return send(res,{error:'Không áp dụng.'},400);if(Date.now()<s.qDeadline)return send(res,{error:'Chưa hết 30 giây.'},400);s.position++;s.qDeadline=Date.now()+30000;return send(res,{nextPosition:s.position+1,questionDeadline:s.position<s.questions.length?new Date(s.qDeadline).toISOString():''});
+        if(s.contest!=='RCV')return send(res,{error:'Không áp dụng.'},400);if(Date.now()<s.qDeadline)return send(res,{error:'Chưa hết 40 giây.'},400);s.position++;s.qDeadline=Date.now()+40000;return send(res,{nextPosition:s.position+1,questionDeadline:s.position<s.questions.length?new Date(s.qDeadline).toISOString():''});
       }
       if(req.method==='POST'&&url.pathname==='/api/violations')return send(res,{recorded:true,violations:1});
       if(req.method==='POST'&&url.pathname==='/api/submit'){
